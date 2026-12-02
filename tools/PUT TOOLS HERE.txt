@@ -1,0 +1,9 @@
+Put the libimobiledevice Windows tools in THIS folder (all the .exe AND .dll files together):
+
+  idevicerestore.exe      (required)
+  irecovery.exe           (required)
+  idevice_id.exe          (required)
+  ideviceinfo.exe         (required)
+  ideviceenterrecovery.exe (optional - for the "Put in Recovery Mode" button)
+
+Use the newest idevicerestore you can get - newer iPhones need recent builds.
