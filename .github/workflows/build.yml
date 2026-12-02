@@ -2,7 +2,10 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -13,7 +16,30 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Publish
         run: dotnet publish src/EfixRestore.csproj -c Release -o publish
+      - name: Package zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "pkg/eFix iOS Restore/tools" | Out-Null
+          Copy-Item "publish/eFix iOS Restore.exe" "pkg/eFix iOS Restore/"
+          Copy-Item "tools/PUT TOOLS HERE.txt" "pkg/eFix iOS Restore/tools/"
+          Copy-Item README.md, LICENSE "pkg/eFix iOS Restore/"
+          Copy-Item "publish/eFix iOS Restore.exe" "eFix-iOS-Restore.exe"
+          Compress-Archive -Path "pkg/eFix iOS Restore" -DestinationPath "eFix-iOS-Restore.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: eFix-iOS-Restore
-          path: publish/*.exe
+          path: eFix-iOS-Restore.exe
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: eFix iOS Restore ${{ github.ref_name }}
+          files: |
+            eFix-iOS-Restore.exe
+            eFix-iOS-Restore.zip
+          body: |
+            **Download `eFix-iOS-Restore.exe`** — a single file, no install needed. The `.zip` also includes the README and an empty `tools` folder.
+
+            Before first use: install the **Apple Devices** app (Microsoft Store), then put the libimobiledevice tools (idevicerestore, irecovery, idevice_id, ideviceinfo + their DLLs) in a `tools` folder next to the app. See the README.
+
+            Windows SmartScreen may warn because the app isn't code-signed: **More info → Run anyway**.

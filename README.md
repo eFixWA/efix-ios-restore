@@ -44,7 +44,7 @@ Logs: `%LOCALAPPDATA%\eFix iOS Restore\logs` · Firmware cache: `%LOCALAPPDATA%\
 ```
 dotnet publish src/EfixRestore.csproj -c Release -o publish
 ```
-Every push to `main` also builds the `.exe` automatically (GitHub Actions → **build**).
+Every push to `main` builds the `.exe` automatically, and pushing a `v*` tag publishes a release (GitHub Actions → **build**).
 
 ## Credits & license
 - Restores are done by [libimobiledevice / idevicerestore](https://libimobiledevice.org) (LGPL-2.1), which this app runs but does not include.
